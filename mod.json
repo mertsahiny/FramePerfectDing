@@ -24,7 +24,24 @@
             "type": "float",
             "default": 1.5,
             "min": 0.2,
-            "max": 5.0
+            "max": 5
+        },
+        "custom-ding-sound": {
+            "name": "Custom ding sound (MP3)",
+            "description": "Choose an MP3 file to play when the mod triggers. Leave empty to disable the custom sound.",
+            "type": "file",
+            "default": "",
+            "control": {
+                "dialog": "open",
+                "filters": [
+                    {
+                        "files": [
+                            "*.mp3"
+                        ],
+                        "description": "MP3 audio"
+                    }
+                ]
+            }
         }
     }
 }
