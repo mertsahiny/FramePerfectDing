@@ -1,0 +1,26 @@
+name: Experimental build
+
+on:
+  push:
+    branches: [experimental]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build experimental Windows x64 mod
+    runs-on: windows-latest
+    steps:
+      - name: Check out experimental branch
+        uses: actions/checkout@v4
+        with:
+          ref: experimental
+      - name: Build experimental Geode package
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: latest
+          target: Win64
+          build-config: Debug
+          combine: true
