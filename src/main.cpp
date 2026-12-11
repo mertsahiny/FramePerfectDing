@@ -77,9 +77,15 @@ class $modify(FramePerfectPlayLayer, PlayLayer) {
             }
 
             if (Mod::get()->getSettingValue<bool>("enable-sound")) {
-                // Temporary built-in SFX; replace with the custom ding after CI
-                // confirms the project builds against the current SDK.
-                FMODAudioEngine::sharedEngine()->playEffect("click_01.ogg");
+                auto soundPath = Mod::get()->getSettingValue<std::filesystem::path>("custom-ding-sound");
+                if (!soundPath.empty() && std::filesystem::exists(soundPath)) {
+                    auto extension = soundPath.extension().string();
+                    std::transform(extension.begin(), extension.end(), extension.begin(),
+                        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+                    if (extension == ".mp3") {
+                        FMODAudioEngine::sharedEngine()->playEffect(soundPath.string().c_str());
+                    }
+                }
             }
         }
 
