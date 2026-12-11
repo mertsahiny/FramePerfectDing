@@ -1,20 +1,22 @@
 # FramePerfect Ding
 
-A Geometry Dash 2.2091 Geode mod prototype for timing-interaction feedback.
+A Geometry Dash 2.2091 Geode mod project with two separate development tracks.
 
-## What this first build does
+## Stable release
 
-- Hooks player input and selected interaction callbacks.
-- Shows a top-left timing-candidate notification with the measured frame rate.
-- Plays a short built-in game sound when a candidate is detected.
-- Includes settings for the notification and sound.
+The `main` branch is reserved for the finished player-facing mod: automatic frame-perfect recognition, a short ding, and a top-left notification showing the minimum FPS threshold. It is intended to behave as a normal independent Geode mod, not as a debug/test overlay.
 
-**Important:** this is an interaction-candidate detector, not yet a mathematically verified one-frame-window detector. Current FPS is not the same thing as the minimum FPS required for a frame perfect. The HUD marks candidates with a question mark until timing-window analysis is implemented.
+**Current status:** the SDK metadata/CI compatibility issue has been fixed. The frame-perfect recognition algorithm and gameplay hooks are still being implemented; this repository does not yet contain a verified finished release. Do not treat an experimental build as a stable release.
 
-## Build
+## Experimental
 
-Push to GitHub or run the **Build Geode mod** workflow manually. GitHub Actions installs the Geode SDK/toolchain and builds the Windows x64 `.geode` package.
+The `experimental` branch has its own GitHub Actions workflow and uses a Debug build. It is where detection experiments and new features belong. Changes there do not automatically become stable releases.
 
-The workflow uploads an artifact named `geode-build-win`.
+## Build targets
 
-Target: Geometry Dash **2.2091**, Windows x64.
+- Geometry Dash 2.2091, Windows x64
+- Geode SDK installed by GitHub Actions
+- Stable workflow: `main`
+- Experimental workflow: `experimental`
+
+The workflows produce separate build artifacts. A successful compile confirms packaging, not in-game detection accuracy.
