@@ -1,4 +1,4 @@
-name: Build Geode mod
+name: Stable release build
 
 on:
   push:
@@ -11,13 +11,13 @@ permissions:
 
 jobs:
   build-windows:
-    name: Build Windows x64 mod
+    name: Build stable Windows x64 package
     runs-on: windows-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Build with Geode SDK
+      - name: Build release package with Geode SDK
         uses: geode-sdk/build-geode-mod@main
         with:
           sdk: latest
