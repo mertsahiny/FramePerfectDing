@@ -1,0 +1,30 @@
+{
+    "geode": "4.0.0",
+    "gd": {
+        "win": "2.2091"
+    },
+    "id": "mertsahiny.frameperfectding",
+    "name": "FramePerfect Ding",
+    "version": "v0.1.0",
+    "developer": "Mert",
+    "description": "Timing interaction feedback with a top-left FPS notification and sound.",
+    "settings": {
+        "enable-sound": {
+            "name": "Enable sound",
+            "type": "bool",
+            "default": true
+        },
+        "enable-notification": {
+            "name": "Enable notification",
+            "type": "bool",
+            "default": true
+        },
+        "notification-duration": {
+            "name": "Notification duration",
+            "type": "float",
+            "default": 1.5,
+            "min": 0.2,
+            "max": 5.0
+        }
+    }
+}
