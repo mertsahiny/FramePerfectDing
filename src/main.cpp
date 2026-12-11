@@ -1,6 +1,9 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
 
 using namespace geode::prelude;
 
