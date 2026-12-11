@@ -5,24 +5,16 @@
 using namespace geode::prelude;
 
 namespace {
-    // Correlate input and interaction callbacks during one collision step.
-    bool s_inputPressedThisStep = false;
-    bool s_interactionThisStep = false;
+    // Interaction callbacks are used as provisional events until the
+    // dedicated timing-window detector is implemented.
     bool s_candidateReady = false;
 
     void markInteraction() {
-        s_interactionThisStep = true;
+        s_candidateReady = true;
     }
 }
 
 class $modify(FramePerfectGameLayer, GJBaseGameLayer) {
-    void playerButton(bool down, bool player1) {
-        GJBaseGameLayer::playerButton(down, player1);
-        if (down && player1) {
-            s_inputPressedThisStep = true;
-        }
-    }
-
     void playerTouchedRing(PlayerObject* player, RingObject* ring) {
         GJBaseGameLayer::playerTouchedRing(player, ring);
         if (player == m_player1 || player == m_player2) {
@@ -37,23 +29,6 @@ class $modify(FramePerfectGameLayer, GJBaseGameLayer) {
         }
     }
 
-    void playerTouchedObject(PlayerObject* player, GameObject* object) {
-        GJBaseGameLayer::playerTouchedObject(player, object);
-        if (player == m_player1 || player == m_player2) {
-            markInteraction();
-        }
-    }
-
-    void postCollisionCheck() {
-        GJBaseGameLayer::postCollisionCheck();
-
-        if (s_inputPressedThisStep && s_interactionThisStep) {
-            s_candidateReady = true;
-        }
-
-        s_inputPressedThisStep = false;
-        s_interactionThisStep = false;
-    }
 };
 
 class $modify(FramePerfectPlayLayer, PlayLayer) {
