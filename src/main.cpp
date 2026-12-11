@@ -5,7 +5,7 @@
 using namespace geode::prelude;
 
 namespace {
-    // These flags are set by game callbacks and consumed after collision checks.
+    // Correlate input and interaction callbacks during one collision step.
     bool s_inputPressedThisStep = false;
     bool s_interactionThisStep = false;
     bool s_candidateReady = false;
@@ -15,12 +15,9 @@ namespace {
     }
 }
 
-// GJBaseGameLayer callbacks let us correlate a player input with an interaction
-// during the same game collision step.
 class $modify(FramePerfectGameLayer, GJBaseGameLayer) {
     void playerButton(bool down, bool player1) {
         GJBaseGameLayer::playerButton(down, player1);
-
         if (down && player1) {
             s_inputPressedThisStep = true;
         }
@@ -66,18 +63,10 @@ class $modify(FramePerfectPlayLayer, PlayLayer) {
         float lastFrameRate = 0.f;
     };
 
-    bool init(GJつGameLevel* level, bool useReplay) {
-        if (!PlayLayer::init(level, useReplay)) {
-            return false;
-        }
-        return true;
-    }
-
     void update(float dt) {
         PlayLayer::update(dt);
 
         auto fields = m_fields.self();
-
         if (dt > 0.f) {
             fields->lastFrameRate = 1.f / dt;
         }
@@ -102,20 +91,19 @@ class $modify(FramePerfectPlayLayer, PlayLayer) {
 
             if (fields->notification &&
                 Mod::get()->getSettingValue<bool>("enable-notification")) {
-                auto fps = static_cast<int>(std::lround(fields->lastFrameRate));
+                const auto fps = static_cast<int>(std::lround(fields->lastFrameRate));
                 fields->notification->setString(
                     fmt::format("{} FPS FRAME PERFECT?", fps).c_str()
                 );
                 fields->notification->setVisible(true);
-                fields->notificationTimer =
-                    static_cast<float>(
-                        Mod::get()->getSettingValue<double>("notification-duration")
-                    );
+                fields->notificationTimer = static_cast<float>(
+                    Mod::get()->getSettingValue<double>("notification-duration")
+                );
             }
 
             if (Mod::get()->getSettingValue<bool>("enable-sound")) {
-                // Uses a short sound shipped with Geometry Dash. A custom ding
-                // asset can replace this once the first CI build is verified.
+                // Temporary built-in SFX; replace with the custom ding after CI
+                // confirms the project builds against the current SDK.
                 FMODAudioEngine::sharedEngine()->playEffect("click_01.ogg");
             }
         }
