@@ -8,12 +8,49 @@
 using namespace geode::prelude;
 
 namespace {
-    // Interaction callbacks are used as provisional events until the
-    // dedicated timing-window detector is implemented.
+    // These callbacks are provisional signals, not a complete one-frame
+    // timing-window detector. Keep the UI/audio path independent of detection.
     bool s_candidateReady = false;
 
     void markInteraction() {
         s_candidateReady = true;
+    }
+
+    void playDing() {
+        if (!Mod::get()->getSettingValue<bool>("enable-sound")) {
+            return;
+        }
+
+        auto customPath = Mod::get()->getSettingValue<std::filesystem::path>("custom-ding-sound");
+        std::filesystem::path soundPath;
+
+        if (!customPath.empty() && std::filesystem::exists(customPath)) {
+            soundPath = customPath;
+        } else {
+            soundPath = Mod::get()->getResourcesDir() / "ding.wav";
+        }
+
+        if (!std::filesystem::exists(soundPath)) {
+            log::warn("Ding sound file not found: {}", soundPath.string());
+            return;
+        }
+
+        auto result = FMODAudioEngine::sharedEngine()->playEffect(soundPath.string());
+        if (result == 0) {
+            log::warn("Geometry Dash could not start the FramePerfect Ding sound: {}", soundPath.string());
+        }
+    }
+
+    void showFramePerfectNotification(float fps) {
+        if (!Mod::get()->getSettingValue<bool>("enable-notification")) {
+            return;
+        }
+
+        const auto duration = Mod::get()->getSettingValue<float>("notification-duration");
+        const auto safeDuration = std::clamp(duration, 0.2f, 5.0f);
+        const auto message = fmt::format("FRAME PERFECT?  ({} FPS)", static_cast<int>(std::lround(fps)));
+
+        Notification::create(message, NotificationIcon::Success, safeDuration)->show();
     }
 }
 
@@ -31,13 +68,10 @@ class $modify(FramePerfectGameLayer, GJBaseGameLayer) {
             markInteraction();
         }
     }
-
 };
 
 class $modify(FramePerfectPlayLayer, PlayLayer) {
     struct Fields {
-        CCLabelBMFont* notification = nullptr;
-        float notificationTimer = 0.f;
         float lastFrameRate = 0.f;
     };
 
@@ -49,54 +83,10 @@ class $modify(FramePerfectPlayLayer, PlayLayer) {
             fields->lastFrameRate = 1.f / dt;
         }
 
-        if (!fields->notification) {
-            fields->notification = CCLabelBMFont::create("", "bigFont.fnt");
-            if (fields->notification) {
-                fields->notification->setAnchorPoint({0.f, 1.f});
-                fields->notification->setPosition({
-                    12.f,
-                    CCDirector::sharedDirector()->getWinSize().height - 12.f
-                });
-                fields->notification->setScale(0.45f);
-                fields->notification->setZOrder(10000);
-                fields->notification->setVisible(false);
-                this->addChild(fields->notification);
-            }
-        }
-
         if (s_candidateReady) {
             s_candidateReady = false;
-
-            if (fields->notification &&
-                Mod::get()->getSettingValue<bool>("enable-notification")) {
-                const auto fps = static_cast<int>(std::lround(fields->lastFrameRate));
-                fields->notification->setString(
-                    fmt::format("{} FPS FRAME PERFECT?", fps).c_str()
-                );
-                fields->notification->setVisible(true);
-                fields->notificationTimer = static_cast<float>(
-                    Mod::get()->getSettingValue<double>("notification-duration")
-                );
-            }
-
-            if (Mod::get()->getSettingValue<bool>("enable-sound")) {
-                auto soundPath = Mod::get()->getSettingValue<std::filesystem::path>("custom-ding-sound");
-                if (!soundPath.empty() && std::filesystem::exists(soundPath)) {
-                    auto extension = soundPath.extension().string();
-                    std::transform(extension.begin(), extension.end(), extension.begin(),
-                        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-                    if (extension == ".mp3") {
-                        FMODAudioEngine::sharedEngine()->playEffect(soundPath.string().c_str());
-                    }
-                }
-            }
-        }
-
-        if (fields->notificationTimer > 0.f) {
-            fields->notificationTimer -= dt;
-            if (fields->notificationTimer <= 0.f && fields->notification) {
-                fields->notification->setVisible(false);
-            }
+            showFramePerfectNotification(fields->lastFrameRate);
+            playDing();
         }
     }
 };
