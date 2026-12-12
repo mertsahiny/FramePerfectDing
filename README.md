@@ -1,22 +1,22 @@
 # FramePerfect Ding
 
-A Geometry Dash 2.2091 Geode mod project with two separate development tracks.
+Geometry Dash 2.2091 ve Geode için geliştirilen bir mod projesi. Projenin iki ayrı geliştirme hattı bulunur.
 
-## Stable release
+## Kararlı sürüm
 
-The `main` branch is reserved for the finished player-facing mod: automatic frame-perfect recognition, a short ding, and a top-left notification showing the minimum FPS threshold. It is intended to behave as a normal independent Geode mod, not as a debug/test overlay.
+`main` dalı, oyuncuların kullanacağı tamamlanmış mod için ayrılmıştır: otomatik frame-perfect algılama, kısa bir ding sesi ve sol üstte minimum FPS eşiğini gösteren bir bildirim. Amaç, hata ayıklama/test katmanı gibi değil, bağımsız ve normal bir Geode modu gibi çalışmasıdır.
 
-**Current status:** the SDK metadata/CI compatibility issue has been fixed. The frame-perfect recognition algorithm and gameplay hooks are still being implemented; this repository does not yet contain a verified finished release. Do not treat an experimental build as a stable release.
+**Mevcut durum:** SDK metadata/CI uyumluluk sorunu düzeltildi. Frame-perfect algılama algoritması ve oyun içi kancalar henüz tamamlanmadı. Bu depoda doğrulanmış, tamamlanmış bir sürüm bulunmuyor. experimental derlemesini kararlı sürüm olarak değerlendirmeyin.
 
 ## Experimental
 
-The `experimental` branch has its own GitHub Actions workflow and uses a Debug build. It is where detection experiments and new features belong. Changes there do not automatically become stable releases.
+`experimental` dalı kendi GitHub Actions iş akışına sahiptir ve Debug derlemesi kullanır. Algılama denemeleri ve yeni özellikler bu dalda geliştirilir. Buradaki değişiklikler otomatik olarak kararlı sürüme aktarılmaz.
 
-## Build targets
+## Derleme hedefleri
 
 - Geometry Dash 2.2091, Windows x64
-- Geode SDK installed by GitHub Actions
-- Stable workflow: `main`
-- Experimental workflow: `experimental`
+- GitHub Actions tarafından kurulan Geode SDK
+- Kararlı iş akışı: `main`
+- Experimental iş akışı: `experimental`
 
-The workflows produce separate build artifacts. A successful compile confirms packaging, not in-game detection accuracy.
+İş akışları ayrı derleme çıktıları üretir. Derlemenin başarılı olması yalnızca paketin oluşturulabildiğini doğrular; oyun içi algılamanın doğruluğunu kanıtlamaz.
