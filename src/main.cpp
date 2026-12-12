@@ -2,14 +2,14 @@
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <algorithm>
-#include <cctype>
+#include <cmath>
 #include <filesystem>
 
 using namespace geode::prelude;
 
 namespace {
-    // These callbacks are provisional signals, not a complete one-frame
-    // timing-window detector. Keep the UI/audio path independent of detection.
+    // Provisional interaction signals. These are not yet a verified
+    // one-frame timing-window detector.
     bool s_candidateReady = false;
 
     void markInteraction() {
@@ -22,22 +22,12 @@ namespace {
         }
 
         auto customPath = Mod::get()->getSettingValue<std::filesystem::path>("custom-ding-sound");
-        std::filesystem::path soundPath;
-
         if (!customPath.empty() && std::filesystem::exists(customPath)) {
-            soundPath = customPath;
+            FMODAudioEngine::sharedEngine()->playEffect(customPath.string());
         } else {
-            soundPath = Mod::get()->getResourcesDir() / "ding.wav";
-        }
-
-        if (!std::filesystem::exists(soundPath)) {
-            log::warn("Ding sound file not found: {}", soundPath.string());
-            return;
-        }
-
-        auto result = FMODAudioEngine::sharedEngine()->playEffect(soundPath.string());
-        if (result == 0) {
-            log::warn("Geometry Dash could not start the FramePerfect Ding sound: {}", soundPath.string());
+            // Use a sound shipped with Geometry Dash by default. Previously,
+            // an empty custom file setting meant that no sound was played.
+            FMODAudioEngine::sharedEngine()->playEffect("click_01.ogg");
         }
     }
 
@@ -48,7 +38,10 @@ namespace {
 
         const auto duration = Mod::get()->getSettingValue<float>("notification-duration");
         const auto safeDuration = std::clamp(duration, 0.2f, 5.0f);
-        const auto message = fmt::format("FRAME PERFECT?  ({} FPS)", static_cast<int>(std::lround(fps)));
+        const auto message = fmt::format(
+            "FRAME PERFECT?  ({} FPS)",
+            static_cast<int>(std::lround(fps))
+        );
 
         Notification::create(message, NotificationIcon::Success, safeDuration)->show();
     }
