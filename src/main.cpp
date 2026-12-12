@@ -21,12 +21,12 @@ namespace {
             return;
         }
 
-        auto customPath = Mod::get()->getSettingValue<std::filesystem::path>("custom-ding-sound");
+        // Geode's file setting is exposed as a string, not filesystem::path.
+        const auto customPath = Mod::get()->getSettingValue<std::string>("custom-ding-sound");
         if (!customPath.empty() && std::filesystem::exists(customPath)) {
-            FMODAudioEngine::sharedEngine()->playEffect(customPath.string());
+            FMODAudioEngine::sharedEngine()->playEffect(customPath);
         } else {
-            // Use a sound shipped with Geometry Dash by default. Previously,
-            // an empty custom file setting meant that no sound was played.
+            // Default sound bundled with Geometry Dash.
             FMODAudioEngine::sharedEngine()->playEffect("click_01.ogg");
         }
     }
