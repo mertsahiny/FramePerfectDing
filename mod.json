@@ -7,7 +7,7 @@
     "name": "FramePerfect Ding",
     "version": "v0.1.0",
     "developer": "Mert",
-    "description": "Timing interaction feedback with a top-left FPS notification and sound.",
+    "description": "Timing interaction feedback with a top-left notification, sound, and an optional debug test hotkey.",
     "settings": {
         "enable-sound": {
             "name": "Enable sound",
@@ -28,7 +28,7 @@
         },
         "custom-ding-sound": {
             "name": "Custom ding sound (MP3)",
-            "description": "Choose an MP3 file to play when the mod triggers. Leave empty to disable the custom sound.",
+            "description": "Choose an MP3 file to play when the mod triggers. Leave empty to use the default sound.",
             "type": "file",
             "default": "",
             "control": {
@@ -42,6 +42,19 @@
                     }
                 ]
             }
+        },
+        "debug-mode": {
+            "name": "Debug mode",
+            "description": "Enables the debug hotkey for testing notifications and sound anywhere in the game.",
+            "type": "bool",
+            "default": false
+        },
+        "debug-notification-keybind": {
+            "name": "Show debug notification",
+            "description": "Press this key to display a test notification and play the ding while Debug Mode is enabled.",
+            "type": "keybind",
+            "default": "F8",
+            "category": "universal"
         }
     }
 }
